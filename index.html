@@ -50,7 +50,7 @@ label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
 .note{font-size:13px;color:var(--mute)}
 </style></head><body>
 <header class="band in" style="padding-bottom:8px"><h1>Petrischale</h1>
-<p class="lead">Organismen fressen Nahrung oder einander, Jäger binden Beute auch als Körperzellen an. Wer genug gefressen hat, muss sich paaren: Männchen und Weibchen derselben Art, in einem begrenzten Zeitfenster. Ob ein Kind männlich oder weiblich wird, entscheidet ein vererbbares Gen der Mutter.</p></header>
+<p class="lead">Organismen fressen Nahrung oder einander, Jäger binden Beute auch als Körperzellen an. Wer genug Energie angespart hat, muss sich paaren: Männchen und Weibchen derselben Art, in einem begrenzten Zeitfenster. Ob ein Kind männlich oder weiblich wird, entscheidet ein vererbbares Gen der Mutter.</p></header>
 <main class="band in grid" style="padding-top:12px">
 <div><div class="dish" id="dishBox"><canvas id="cv" aria-label="Simulation der Petrischale"></canvas><div class="over" id="over">Ausgestorben</div></div>
 <p class="note" style="text-align:center">Weißer Ring im Kopf: Männchen. Gelber Hof: paarungsbereit. Tippe auf einen Organismus, um sein Genom zu sehen.</p></div>
@@ -81,6 +81,8 @@ label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
 <div class="leg"><span>Ø Zellen pro Organismus: <span class="c-gr">Pflanzenfresser</span>, <span class="c-pd">Jäger</span></span></div>
 <div class="mini" style="height:90px"><canvas id="xc" aria-label="Männchenanteil und Söhne-Gen über Zeit"></canvas></div>
 <div class="leg"><span><i style="background:var(--ink)"></i>Männchenanteil</span><span><i style="background:#ffd65a"></i>Ø Söhne-Gen</span><span>gestrichelt: 50 %</span></div>
+<div class="mini" style="height:90px"><canvas id="tc" aria-label="Durchschnittliches Schwellen-Gen über Zeit"></canvas></div>
+<div class="leg"><span>Ø Schwellen-Gen (0,3 bis 2,5): <span class="c-gr">Pflanzenfresser</span>, <span class="c-pd">Jäger</span></span></div>
 <div class="mini sc"><canvas id="gc" aria-label="Genraum: Ernährung gegen Zellzahl"></canvas></div>
 <div class="leg"><span>Genraum: waagerecht Ernährung des Kopfes (Pflanze → Fleisch), senkrecht Zellzahl (1 bis 60)</span></div>
 <div class="info" id="info"><span class="note">Kein Organismus ausgewählt.</span></div>
@@ -88,10 +90,10 @@ label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
 <section class="band in" style="padding-top:0">
 <h2>Die Regeln</h2>
 <div class="rules">
-<p><b>Genom.</b> Kopfgröße, Tempo, Sichtweite, Ernährung, Bindungsneigung und Söhne-Gen. Die Zellfarbe zeigt die Ernährung des Organismus, aus dem die Zelle stammt.</p>
+<p><b>Genom.</b> Kopfgröße, Tempo, Sichtweite, Ernährung, Bindungsneigung, Söhne-Gen und Schwellen-Gen. Die Zellfarbe zeigt die Ernährung des Organismus, aus dem die Zelle stammt.</p>
 <p><b>Fressen und Anbinden.</b> Jäger fressen Organismen mit höchstens 77 % ihrer Masse oder binden sie als Zellen an (Bindungsneigung). Jede Zelle frisst Nahrung gemäß ihrer Herkunft. Mehr Zellen bedeuten weniger Tempo (Zellzahl^−Trägheit) und mehr Kosten.</p>
-<p><b>Fortpflanzungspflicht.</b> Ab 150 Takten Alter ist ein Organismus geschlechtsreif. Sobald er seit der letzten Paarung so viel Energie gefressen hat, wie seine Masse verlangt, wird er paarungsbereit. Dann frisst er nicht mehr gezielt und sucht nur noch einen Partner.</p>
-<p><b>Zeitfenster.</b> Die Bereitschaft hält 400 Takte. Findet er in der Zeit keinen Partner, verfällt sie und er muss erneut fressen. Ab 2600 Takten ist er unfruchtbar, mit 3200 stirbt er.</p>
+<p><b>Fortpflanzungspflicht.</b> Ab 150 Takten Alter ist ein Organismus geschlechtsreif. Sobald seine Energiereserve (netto, nach allen Kosten) die Schwelle erreicht, wird er paarungsbereit, frisst nicht mehr gezielt und sucht nur noch einen Partner. Schwelle = (20 + 1,6 × Masse) × Schwellen-Gen. Ein niedriger Wert heißt: früh und oft, aber Kinder mit wenig Startenergie.</p>
+<p><b>Zeitfenster.</b> Die Bereitschaft hält 400 Takte. Findet er in der Zeit keinen Partner, verfällt sie, und er frisst 200 Takte lang, bevor er wieder bereit sein kann. Ab 2600 Takten ist er unfruchtbar, mit 3200 stirbt er.</p>
 <p><b>Paarung.</b> Nur ein bereites Männchen und ein bereites Weibchen derselben Art (genetisch ähnlich genug), bei Berührung. Beide geben die Hälfte ihrer Energie ab, es entstehen zwei Kinder. Jedes Gen stammt zufällig von Vater oder Mutter, dann folgt Mutation. Den Körperbau erbt das Kind von der Mutter.</p>
 <p><b>Geschlecht.</b> Jedes Kind wird mit der Wahrscheinlichkeit des Söhne-Gens der Mutter männlich. Zum Vergleich gibt es den Modus „fest 50 : 50“, der wie Geschlechtschromosomen wirkt. Die Startgeneration ist zufällig gemischt.</p>
 </div>
@@ -100,13 +102,14 @@ label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
 <li>Stelle das Söhne-Gen auf 15 % und beobachte das gelbe Diagramm: Wie schnell kehrt es zurück, und wo pendelt es sich ein?</li>
 <li>Warum lohnt sich ein Sohn, wenn Männchen knapp sind? Zähle nach, wie viele Paarungen ein einzelnes Männchen dann im Schnitt bekommt.</li>
 <li>Schalte die Zuwanderung ab: Halten sich die Jäger noch? Zweigeschlechtliche Arten brauchen einen Partner in Reichweite, kleine Populationen haben es dadurch doppelt schwer.</li>
+<li>Stelle die Nahrung auf 1 und danach auf 5: Wohin wandert das Schwellen-Gen der Pflanzenfresser? Pflanzen sie sich bei Überfluss früher fort?</li>
 <li>Was würde sich ändern, wenn Männchen bei der Paarung weniger Energie abgäben als Weibchen? Das ist hier nicht einstellbar, aber vorhersagbar.</li>
 </ul>
 <p class="note">Alles läuft nur in diesem Browserfenster, es wird nichts gespeichert oder gesendet.</p>
 </section>
 <script>{
-const R=480,C=40,N=Math.ceil(2*R/C)+1,FOOD=10,KIN=.12,MAXC=60,SPEC=.2,MATURE=150,OLD=2600,WIN=400;
-const GENES={size:[2.5,11],speed:[.3,3.2],sense:[15,130],diet:[0,1],bond:[0,1],sons:[0,1]};
+const R=480,C=40,N=Math.ceil(2*R/C)+1,FOOD=10,KIN=.12,MAXC=60,SPEC=.2,MATURE=150,OLD=2600,WIN=400,REST=200;
+const GENES={size:[2.5,11],speed:[.3,3.2],sense:[15,130],diet:[0,1],bond:[0,1],sons:[0,1],thr:[.3,2.5]};
 const GD=['size','speed','sense','diet','bond'];
 const K={gain:5,cd:30,bas:.002,mv:.0012,sat:.6,imm:150,grow:.04,shed:.06};
 const P={food:2.5,mut:.08,speed:1,run:true,imm:true,bond:true,drag:.2,sexMode:'gene'};
@@ -120,7 +123,7 @@ function randPt(){const r=R*.97*Math.sqrt(Math.random()),t=Math.random()*6.2832;
 function mass(a){let m=0;for(const k of a.body)m+=k.s*k.s;a.M=m;a.n=a.body.length}
 function mk(g,x,y,e,gen,body){if(gen>maxGen)maxGen=gen;
   body=body||[{x:0,y:0,s:g.size,hue:hue(g.diet),d:g.diet,p:-1}];
-  const a={id:nextId++,x,y,h:Math.random()*6.2832,g,e,age:0,gen,kids:0,dead:0,cd:0,body,male:Math.random()<.5,ate:0,ready:0};mass(a);place(a);return a}
+  const a={id:nextId++,x,y,h:Math.random()*6.2832,g,e,age:0,gen,kids:0,dead:0,cd:0,body,male:Math.random()<.5,ready:0,rest:0};mass(a);place(a);return a}
 function mutate(g){const n={};for(const k in GENES){const[a,b]=GENES[k];let v=g[k];if(Math.random()<.7)v+=gauss()*P.mut*(b-a);n[k]=clamp(v,a,b)}return n}
 function randGenome(){const g={};for(const k in GENES){const[a,b]=GENES[k];g[k]=rnd(a,b)}g.bond*=.5;return g}
 function cross(a,b){const g={};for(const k in GENES)g[k]=Math.random()<.5?a[k]:b[k];return mutate(g)}
@@ -151,8 +154,8 @@ function mutBody(body,g){
 }
 function seed(){agents=[];food=[];hist=[];tick=0;kills=0;bonds=0;maxGen=0;births=0;missed=0;
   for(let i=0;i<700;i++)food.push(randPt());
-  for(let i=0;i<110;i++){const p=randPt();agents.push(mk({size:rnd(3.2,4.8),speed:rnd(.9,1.5),sense:rnd(35,60),diet:rnd(0,.12),bond:rnd(0,.2),sons:Math.random()},p.x,p.y,35,0))}
-  for(let i=0;i<24;i++){const p=randPt();agents.push(mk({size:rnd(5.5,6.5),speed:rnd(1.5,1.9),sense:rnd(60,80),diet:rnd(.85,1),bond:rnd(.3,.7),sons:Math.random()},p.x,p.y,90,0))}
+  for(let i=0;i<110;i++){const p=randPt();agents.push(mk({size:rnd(3.2,4.8),speed:rnd(.9,1.5),sense:rnd(35,60),diet:rnd(0,.12),bond:rnd(0,.2),sons:Math.random(),thr:rnd(.6,1.6)},p.x,p.y,35,0))}
+  for(let i=0;i<24;i++){const p=randPt();agents.push(mk({size:rnd(5.5,6.5),speed:rnd(1.5,1.9),sense:rnd(60,80),diet:rnd(.85,1),bond:rnd(.3,.7),sons:Math.random(),thr:rnd(.6,1.6)},p.x,p.y,90,0))}
 }
 function step(){
   tick++;fAcc+=P.food;while(fAcc>=1){fAcc--;if(food.length<2500)food.push(randPt())}
@@ -164,9 +167,9 @@ function step(){
   const born=[];
   for(const a of agents){
     if(a.dead)continue;
-    const g=a.g,M=a.M,sr=g.sense,sr2=sr*sr,X=rep(a);
-    if(!a.ready&&a.age>=MATURE&&a.age<OLD&&a.ate>=X&&a.e>=.5*X)a.ready=WIN;
-    const hungry=!a.ready&&a.e<K.sat*X,canEat=g.diet>.4&&hungry&&!(a.cd>0);let mate=null,md=1e9;
+    const g=a.g,M=a.M,sr=g.sense,sr2=sr*sr,X=rep(a)*g.thr;
+    if(a.rest>0)a.rest--;else if(!a.ready&&a.age>=MATURE&&a.age<OLD&&a.e>=X)a.ready=WIN;
+    const hungry=!a.ready&&a.e<K.sat*rep(a),canEat=g.diet>.4&&hungry&&!(a.cd>0);let mate=null,md=1e9;
     let th=null,td=1e9,pr=null,pd=1e9,fo=null,fd=1e9;
     near(AG,a.x,a.y,sr,o=>{
       if(o===a||o.dead)return;
@@ -188,36 +191,36 @@ function step(){
     a.x+=Math.cos(a.h)*v;a.y+=Math.sin(a.h)*v;place(a);
     let ox=0,oy=0;for(const k of a.body){const r=Math.hypot(k.wx,k.wy),lim=R-k.s;if(r>lim){const o=(r-lim)/r;if(Math.abs(k.wx*o)>Math.abs(ox))ox=k.wx*o;if(Math.abs(k.wy*o)>Math.abs(oy))oy=k.wy*o}}
     if(ox||oy){a.x-=ox;a.y-=oy;a.h=Math.atan2(-a.cy,-a.cx)+gauss()*.6;place(a)}
-    for(const k of a.body)if(k.d<.95)near(FG,k.wx,k.wy,k.s+1.5,f=>{if(!f.dead&&(f.x-k.wx)**2+(f.y-k.wy)**2<(k.s+1.5)**2){f.dead=1;a.e+=FOOD*(1-k.d);a.ate+=FOOD*(1-k.d)}});
+    for(const k of a.body)if(k.d<.95)near(FG,k.wx,k.wy,k.s+1.5,f=>{if(!f.dead&&(f.x-k.wx)**2+(f.y-k.wy)**2<(k.s+1.5)**2){f.dead=1;a.e+=FOOD*(1-k.d)}});
     if(canEat){let hit=null;
       for(let i=0;i<a.body.length&&!hit;i++){const k=a.body[i];
         near(CG,k.wx,k.wy,k.s+11,o=>{const vv=o.a;if(vv===a||vv.dead||!(M>1.3*vv.M))return;
           if((o.k.wx-k.wx)**2+(o.k.wy-k.wy)**2<(k.s+o.k.s)**2&&gdist(a,vv)>KIN){hit=[i,vv,vv.body.indexOf(o.k)];return true}})}
       if(hit){const[i,vv,vi]=hit;vv.dead=1;vv.why='gefressen';kills++;a.cd=K.cd;
-        if(P.bond&&Math.random()<g.bond&&a.n+vv.n<=MAXC&&cells<6000){bond(a,i,vv,vi);a.e+=vv.e*.5;a.ate+=vv.e*.5;vv.why='angebunden'}
-        else{const q=(vv.e*.6+vv.M*K.gain)*g.diet;a.e+=q;a.ate+=q}}}
+        if(P.bond&&Math.random()<g.bond&&a.n+vv.n<=MAXC&&cells<6000){bond(a,i,vv,vi);a.e+=vv.e*.5;vv.why='angebunden'}
+        else{a.e+=(vv.e*.6+vv.M*K.gain)*g.diet}}}
     if(a.cd>0)a.cd--;
     a.e-=K.bas*a.M+K.mv*a.M*v*v+.0005*sr+.01*a.n;a.age++;
-    const r=X;
+    const r=rep(a)*Math.max(1.3,g.thr*1.1);
     if(a.ready&&mate&&!mate.dead&&!a.male&&agents.length+born.length<900&&cells<6000){
       let touch=false;for(const k of a.body){for(const q of mate.body)if((q.wx-k.wx)**2+(q.wy-k.wy)**2<(k.s+q.s+3)**2){touch=true;break}if(touch)break}
-      if(touch){const pool=(a.e+mate.e)*.5;a.e*=.5;mate.e*=.5;a.ready=mate.ready=0;a.ate=mate.ate=0;a.kids++;mate.kids++;births++;
+      if(touch){const pool=(a.e+mate.e)*.5;a.e*=.5;mate.e*=.5;a.ready=mate.ready=0;a.kids++;mate.kids++;births++;
         for(let j=0;j<2;j++){const cg=cross(a.g,mate.g),b=mutBody(a.body,cg),t=Math.random()*6.2832,d=Math.sqrt(a.M)*1.5+4;
           const c=mk(cg,a.x+Math.cos(t)*d,a.y+Math.sin(t)*d,pool*.45,Math.max(a.gen,mate.gen)+1,b);
           c.male=P.sexMode==='gene'?Math.random()<a.g.sons:Math.random()<.5;c.h=a.h;place(c);born.push(c);cells+=c.n}}}
-    if(a.ready>0&&--a.ready===0){a.ate=0;missed++}
-    if(a.e>r*1.3)a.e=r*1.3;
+    if(a.ready>0&&--a.ready===0){a.rest=REST;missed++}
+    if(a.e>r)a.e=r;
     if(a.e<=0){a.dead=1;a.why='verhungert'}else if(a.age>3200){a.dead=1;a.why='an Altersschwäche gestorben'}
   }
   agents=agents.filter(a=>!a.dead).concat(born);food=food.filter(f=>!f.dead);
   if(tick%10===0){let gr=0,pd=0,ng=0,np=0;for(const a of agents)if(a.g.diet>.4){pd++;np+=a.n}else{gr++;ng+=a.n}
-    let ml=0,so=0;for(const a of agents){if(a.male)ml++;so+=a.g.sons}const L=agents.length||1;hist.push({gr,pd,f:food.length,ng:gr?ng/gr:0,np:pd?np/pd:0,ml:ml/L,so:so/L});if(hist.length>500)hist.shift()}
+    let ml=0,so=0,tg=0,tp=0;for(const a of agents){if(a.male)ml++;so+=a.g.sons;a.g.diet>.4?tp+=a.g.thr:tg+=a.g.thr}const L=agents.length||1;hist.push({gr,pd,f:food.length,ng:gr?ng/gr:0,np:pd?np/pd:0,ml:ml/L,so:so/L,tg:gr?tg/gr:0,tp:pd?tp/pd:0});if(hist.length>500)hist.shift()}
 }
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),hc=$('hc'),hx=hc.getContext('2d'),nc=$('nc'),nx=nc.getContext('2d'),xc=$('xc'),xx=xc.getContext('2d'),gc=$('gc'),gx=gc.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d'),hc=$('hc'),hx=hc.getContext('2d'),nc=$('nc'),nx=nc.getContext('2d'),xc=$('xc'),xx=xc.getContext('2d'),tc=$('tc'),tx=tc.getContext('2d'),gc=$('gc'),gx=gc.getContext('2d');
 let sel=null,dpr=1;
 function fit(c){const r=c.getBoundingClientRect();dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr))}
-const ro=new ResizeObserver(()=>{[cv,hc,nc,gc,xc].forEach(fit);draw();drawHist();drawGenes()});[cv,hc,nc,gc,xc].forEach(c=>ro.observe(c));
+const ro=new ResizeObserver(()=>{[cv,hc,nc,gc,xc,tc].forEach(fit);draw();drawHist();drawGenes()});[cv,hc,nc,gc,xc,tc].forEach(c=>ro.observe(c));
 function geo(){const W=cv.width,H=cv.height;return{cx:W/2,cy:H/2,sc:(Math.min(W,H)/2-4*dpr)/R}}
 function draw(){
   const{cx,cy,sc}=geo();ctx.clearRect(0,0,cv.width,cv.height);
@@ -250,7 +253,7 @@ function lines(c,x,keys,fixedMax){
 }
 function drawHist(){lines(hc,hx,[['f','#74d65e',10,.55],['gr','#33c3e0'],['pd','#ff4f7b']]);
   let m=4;for(const h of hist)m=Math.max(m,h.np,h.ng);lines(nc,nx,[['ng','#33c3e0'],['np','#ff4f7b']],Math.ceil(m));
-  lines(xc,xx,[['so','#ffd65a'],['ml','#e8eeea']],1);const W=xc.width,H=xc.height,y=H-2*dpr-.5*(H-6*dpr);xx.strokeStyle=css('--mute')||'#888';xx.setLineDash([3*dpr,3*dpr]);xx.lineWidth=1*dpr;xx.beginPath();xx.moveTo(0,y);xx.lineTo(W,y);xx.stroke();xx.setLineDash([])}
+  lines(xc,xx,[['so','#ffd65a'],['ml','#e8eeea']],1);const W=xc.width,H=xc.height,y=H-2*dpr-.5*(H-6*dpr);xx.strokeStyle=css('--mute')||'#888';xx.setLineDash([3*dpr,3*dpr]);xx.lineWidth=1*dpr;xx.beginPath();xx.moveTo(0,y);xx.lineTo(W,y);xx.stroke();xx.setLineDash([]);lines(tc,tx,[['tg','#33c3e0'],['tp','#ff4f7b']],2.5)}
 function drawGenes(){
   const W=gc.width,H=gc.height,p=6*dpr;gx.clearRect(0,0,W,H);
   gx.strokeStyle=css('--line')||'#444';gx.lineWidth=1*dpr;gx.strokeRect(p/2,p/2,W-p,H-p);
@@ -265,7 +268,7 @@ function showInfo(){
   const el=$('info');if(!sel)return;
   if(sel.dead){el.innerHTML='<b>Organismus #'+sel.id+'</b> ist '+(sel.why||'gestorben')+'. <span class="note">Tippe einen anderen an.</span>';return}
   const g=sel.g,v=g.speed*(.45+g.size/10)*Math.pow(sel.n,-P.drag);
-  const rows=[['Generation',sel.gen],['Geschlecht',(sel.male?'männlich':'weiblich')+(sel.ready?' · paarungsbereit, noch '+sel.ready+' Takte':sel.age<MATURE?' · noch nicht geschlechtsreif':sel.age>=OLD?' · nicht mehr fruchtbar':' · frisst, gefressen '+Math.round(sel.ate)+' / '+Math.round(rep(sel)))],['Söhne-Gen',Math.round(sel.g.sons*100)+' % Söhne'+(sel.male?' (wirkt erst bei Töchtern)':'')],['Zellen',sel.n+' (Masse '+Math.round(sel.M)+')'],['Höchsttempo',f2(v)+(sel.n>1?' (einzellig wären es '+f2(g.speed*(.45+g.size/10))+')':'')],['Ernährung Kopf',f2(g.diet)+(g.diet>.4?' (Jäger)':' (Pflanzenfresser)')],['Bindungsneigung',Math.round(g.bond*100)+' %'],['Kopfgröße',f2(g.size)],['Sichtweite',Math.round(g.sense)],['Energie',f1(Math.max(0,sel.e))],['Alter · Nachkommen',sel.age+' Takte · '+sel.kids]];
+  const rows=[['Generation',sel.gen],['Geschlecht',(sel.male?'männlich':'weiblich')+(sel.ready?' · paarungsbereit, noch '+sel.ready+' Takte':sel.age<MATURE?' · noch nicht geschlechtsreif':sel.age>=OLD?' · nicht mehr fruchtbar':sel.rest>0?' · Ruhephase nach verpasstem Fenster, noch '+sel.rest+' Takte':' · frisst, Reserve '+Math.round(sel.e)+' / '+Math.round(rep(sel)*sel.g.thr))],['Schwellen-Gen','× '+f2(sel.g.thr)+' (paart sich ab '+Math.round(rep(sel)*sel.g.thr)+' Energie)'],['Söhne-Gen',Math.round(sel.g.sons*100)+' % Söhne'+(sel.male?' (wirkt erst bei Töchtern)':'')],['Zellen',sel.n+' (Masse '+Math.round(sel.M)+')'],['Höchsttempo',f2(v)+(sel.n>1?' (einzellig wären es '+f2(g.speed*(.45+g.size/10))+')':'')],['Ernährung Kopf',f2(g.diet)+(g.diet>.4?' (Jäger)':' (Pflanzenfresser)')],['Bindungsneigung',Math.round(g.bond*100)+' %'],['Kopfgröße',f2(g.size)],['Sichtweite',Math.round(g.sense)],['Energie',f1(Math.max(0,sel.e))],['Alter · Nachkommen',sel.age+' Takte · '+sel.kids]];
   el.innerHTML='<b>Organismus #'+sel.id+'</b><dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>';
 }
 let frame=0;
@@ -291,5 +294,5 @@ $('bond').onchange=e=>{P.bond=e.target.checked};
 $('meteor').onclick=()=>{for(const a of agents)if(Math.random()<.7){a.dead=1;a.why='bei der Katastrophe umgekommen'}agents=agents.filter(a=>!a.dead)};
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),{cx,cy,sc}=geo();const wx=((e.clientX-r.left)*dpr-cx)/sc,wy=((e.clientY-r.top)*dpr-cy)/sc;let best=null,bd=(22*dpr/sc)**2;
   for(const a of agents)for(const k of a.body){const d=(k.wx-wx)**2+(k.wy-wy)**2;if(d<bd){bd=d;best=a}}sel=best;if(!best)$('info').innerHTML=none;showInfo()});
-seed();[cv,hc,nc,gc,xc].forEach(fit);loop();
+seed();[cv,hc,nc,gc,xc,tc].forEach(fit);loop();
 }</script></body></html>
