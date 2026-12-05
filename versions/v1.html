@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petrischale: Evolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchternes Labor, neugierig, wenig Worte
+   IDEA: Dunkelfeld-Mikroskop über einer Petrischale
+   PICTURE: die runde Schale selbst, groß, Organismen leuchten auf Schwarz
+   COLOUR and TYPE: Schwarz der Schale, Cyan Pflanzenfresser, Pink Jäger, Grün Nahrung; Sora + Inter
+   LAYOUT: Schale links groß, Steuerung und Messwerte rechts; mobil gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0b0f0e);--ink:light-dark(#121614,#e8eeea);--mute:light-dark(#5b6661,#93a39b);--line:light-dark(#d9ded9,#25302c);--gr:#33c3e0;--pd:#ff4f7b;--fd:#74d65e;--btn:light-dark(#121614,#e8eeea);--btnink:light-dark(#fff,#0b0f0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+.in{max-width:1240px;margin:auto}
+h1{font:300 clamp(32px,5vw,50px)/1.05 Sora,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 20px/1.2 Sora,sans-serif;margin:0 0 12px}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.dish{position:relative;aspect-ratio:1;width:100%;max-width:760px;margin:auto;touch-action:manipulation}
+.dish canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.over{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;font:600 20px Sora,sans-serif;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:0 13px}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+label.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:12px;font-size:15px}
+label.sl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;margin:18px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{display:flex;flex-direction:column}
+.stats b{font:300 clamp(24px,3vw,30px)/1.1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.c-gr{color:var(--gr)}.c-pd{color:var(--pd)}
+.mini{position:relative;height:120px;margin-bottom:4px}.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc{height:170px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:16px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.info{border-top:1px solid var(--line);padding-top:12px;font-size:14px;min-height:96px}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:6px 0 0}.info dt{color:var(--mute)}.info dd{margin:0;font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 36px}
+.rules p{margin:0 0 10px}.rules b{font-weight:600}
+.q li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute)}
+</style></head><body>
+<header class="band in" style="padding-bottom:8px"><h1>Petrischale</h1>
+<p class="lead">Organismen mit vier Genen fressen Nahrung oder einander, vermehren sich mit Mutationen und sterben. Niemand legt fest, was „gut“ ist: Was überlebt und sich teilt, prägt die nächste Generation.</p></header>
+<main class="band in grid" style="padding-top:12px">
+<div><div class="dish" id="dishBox"><canvas id="cv" aria-label="Simulation der Petrischale"></canvas><div class="over" id="over">Ausgestorben</div></div>
+<p class="note" style="text-align:center">Tippe auf einen Organismus, um sein Genom zu sehen.</p></div>
+<section aria-label="Steuerung und Messwerte">
+<div class="ctl"><button class="pri" id="play">Pause</button>
+<span class="seg" role="group" aria-label="Tempo"><button data-sp="1" aria-pressed="true">1×</button><button data-sp="4" aria-pressed="false">4×</button><button data-sp="12" aria-pressed="false">12×</button></span>
+<button id="reset">Neu</button></div>
+<label class="sl">Nahrung pro Takt <output id="foodO">2,5</output><input id="food" type="range" min="0.5" max="6" step="0.5" value="2.5"></label>
+<label class="sl">Mutationsstärke <output id="mutO">0,08</output><input id="mut" type="range" min="0" max="0.3" step="0.01" value="0.08"></label>
+<label class="chk"><input type="checkbox" id="imm" checked> Zuwanderung (alle 150 Takte ein Zufallsorganismus)</label>
+<div class="ctl" style="margin-top:6px"><button id="meteor">Katastrophe: 70 % sterben</button></div>
+<div class="stats">
+<div><b class="c-gr" id="sGr">0</b><span>Pflanzenfresser</span></div>
+<div><b class="c-pd" id="sPd">0</b><span>Jäger</span></div>
+<div><b id="sGen">0</b><span>max. Generation</span></div>
+<div><b id="sT">0</b><span>Takte</span></div></div>
+<div class="mini"><canvas id="hc" aria-label="Population über Zeit"></canvas></div>
+<div class="leg"><span><i style="background:var(--gr)"></i>Pflanzenfresser</span><span><i style="background:var(--pd)"></i>Jäger</span><span><i style="background:var(--fd)"></i>Nahrung ÷ 10</span></div>
+<div class="mini sc"><canvas id="gc" aria-label="Genraum: Ernährung gegen Größe"></canvas></div>
+<div class="leg"><span>Genraum: waagerecht Ernährung (Pflanze → Fleisch), senkrecht Körpergröße</span></div>
+<div class="info" id="info"><span class="note">Kein Organismus ausgewählt.</span></div>
+</section></main>
+<section class="band in" style="padding-top:0">
+<h2>Die Regeln</h2>
+<div class="rules">
+<p><b>Genom.</b> Größe, Tempo, Sichtweite und Ernährung (0 = reine Pflanze, 1 = reines Fleisch). Die Farbe zeigt die Ernährung.</p>
+<p><b>Verhalten.</b> Sieht ein Organismus einen größeren Jäger, flieht er. Sonst steuert er Beute oder Nahrung an, sonst treibt er zufällig.</p>
+<p><b>Fressen.</b> Jäger (Ernährung &gt; 0,4) fressen nur, wer mindestens 15 % kleiner ist, nur wenn sie hungrig sind, und machen danach eine Verdauungspause. Nahrung bringt Energie × (1 − Ernährung), Beute × Ernährung.</p>
+<p><b>Kosten.</b> Grundumsatz ~ Größe², Bewegung ~ Größe² × Tempo², Sehen ~ Sichtweite. Größere Körper sind schneller, aber teurer.</p>
+<p><b>Vermehrung.</b> Ab einer größenabhängigen Energieschwelle teilt sich ein Organismus. Das Kind erbt das Genom mit zufälligen Abweichungen.</p>
+<p><b>Sippe.</b> Organismen mit sehr ähnlichem Genom greifen einander nicht an. Tod durch Hunger, Fressfeind oder nach 3200 Takten.</p>
+</div>
+<h2 style="margin-top:18px">Leitfragen zum Experimentieren</h2>
+<ul class="q">
+<li>Schalte die Zuwanderung ab: Wie lange halten sich die Jäger? Warum sterben kleine Populationen in Räuber-Beute-Zyklen so leicht aus?</li>
+<li>Setze die Mutationsstärke auf 0: Was kann sich dann überhaupt noch verändern, und was nicht?</li>
+<li>Beobachte den Genraum nach einer Katastrophe: Erholt sich dieselbe Verteilung oder eine andere?</li>
+<li>Drossle die Nahrung: Werden die Pflanzenfresser kleiner, größer oder langsamer?</li>
+</ul>
+<p class="note">Alles läuft nur in diesem Browserfenster, es wird nichts gespeichert oder gesendet.</p>
+</section>
+<script>{
+const R=480,C=65,N=Math.ceil(2*R/C)+1,FOOD=10,KIN=.12;
+const GENES={size:[2.5,11],speed:[.3,3.2],sense:[15,130],diet:[0,1]};
+const K={gain:5,cd:30,bas:.002,mv:.0012,sat:.6,imm:150};
+const P={food:2.5,mut:.08,speed:1,run:true,imm:true};
+let agents=[],food=[],tick=0,nextId=1,hist=[],fAcc=0,kills=0,maxGen=0;
+const AG=Array.from({length:N*N},()=>[]),FG=Array.from({length:N*N},()=>[]);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function randPt(){const r=R*.97*Math.sqrt(Math.random()),t=Math.random()*6.2832;return{x:Math.cos(t)*r,y:Math.sin(t)*r}}
+function mk(g,x,y,e,gen){if(gen>maxGen)maxGen=gen;return{id:nextId++,x,y,h:Math.random()*6.2832,g,e,age:0,gen,kids:0,dead:0}}
+function mutate(g){const n={};for(const k in GENES){const[a,b]=GENES[k];let v=g[k];if(Math.random()<.7)v+=gauss()*P.mut*(b-a);n[k]=clamp(v,a,b)}return n}
+function randGenome(){const g={};for(const k in GENES){const[a,b]=GENES[k];g[k]=rnd(a,b)}return g}
+function gdist(a,b){let s=0;for(const k in GENES){const[x,y]=GENES[k];const d=(a.g[k]-b.g[k])/(y-x);s+=d*d}return Math.sqrt(s)/2}
+function ci(v){return clamp(((v+R)/C)|0,0,N-1)}
+function build(list,grid){for(const c of grid)c.length=0;for(const o of list)if(!o.dead)grid[ci(o.y)*N+ci(o.x)].push(o)}
+function near(grid,x,y,r,fn){const x0=ci(x-r),x1=ci(x+r),y0=ci(y-r),y1=ci(y+r);for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)for(const o of grid[cy*N+cx])fn(o)}
+function seed(){agents=[];food=[];hist=[];tick=0;kills=0;maxGen=0;
+  for(let i=0;i<700;i++)food.push(randPt());
+  for(let i=0;i<110;i++){const p=randPt();agents.push(mk({size:rnd(3.2,4.8),speed:rnd(.9,1.5),sense:rnd(35,60),diet:rnd(0,.12)},p.x,p.y,35,0))}
+  for(let i=0;i<10;i++){const p=randPt();agents.push(mk({size:rnd(6,7),speed:rnd(1.5,1.9),sense:rnd(60,80),diet:rnd(.85,1)},p.x,p.y,90,0))}
+}
+function step(){
+  tick++;fAcc+=P.food;while(fAcc>=1){fAcc--;if(food.length<2500)food.push(randPt())}
+  if(P.imm&&tick%K.imm===0){const p=randPt();agents.push(mk(randGenome(),p.x,p.y,60,0))}
+  build(agents,AG);build(food,FG);
+  const born=[];
+  for(const a of agents){
+    if(a.dead)continue;
+    const g=a.g,s=g.size,sr=g.sense,sr2=sr*sr,hungry=a.e<K.sat*(20+1.6*s*s);
+    let th=null,td=1e9,pr=null,pd=1e9,fo=null,fd=1e9;
+    near(AG,a.x,a.y,sr,o=>{
+      if(o===a||o.dead)return;
+      const dx=o.x-a.x,dy=o.y-a.y,d=dx*dx+dy*dy;if(d>sr2)return;
+      if(o.g.diet>.4&&o.g.size>1.15*s&&d<td&&gdist(a,o)>KIN){th=o;td=d}
+      if(g.diet>.4&&hungry&&!(a.cd>0)&&s>1.15*o.g.size&&d<pd&&gdist(a,o)>KIN){pr=o;pd=d}
+    });
+    if(g.diet<.85)near(FG,a.x,a.y,sr,f=>{if(f.dead)return;const dx=f.x-a.x,dy=f.y-a.y,d=dx*dx+dy*dy;if(d<fd&&d<sr2){fo=f;fd=d}});
+    let tx=0,ty=0,sp=.5;a.m=0;
+    if(th){tx=a.x-th.x;ty=a.y-th.y;sp=1;a.m=1}
+    else{const t=pr&&fo?(g.diet>=.5?pr:fo):(pr||fo);if(t){tx=t.x-a.x;ty=t.y-a.y;sp=1;a.m=t===pr?2:3}}
+    if(tx||ty){const want=Math.atan2(ty,tx);let d=want-a.h;d=Math.atan2(Math.sin(d),Math.cos(d));a.h+=clamp(d,-.5,.5)}
+    else a.h+=gauss()*.25;
+    const v=g.speed*sp*(.45+s/10);a.x+=Math.cos(a.h)*v;a.y+=Math.sin(a.h)*v;
+    const rr=Math.hypot(a.x,a.y);if(rr>R-s){const k=(R-s)/rr;a.x*=k;a.y*=k;a.h=Math.atan2(-a.y,-a.x)+gauss()*.6}
+    if(fo&&!fo.dead&&Math.hypot(fo.x-a.x,fo.y-a.y)<s+1.5){fo.dead=1;a.e+=FOOD*(1-g.diet)}
+    if(pr&&!pr.dead&&Math.hypot(pr.x-a.x,pr.y-a.y)<s+pr.g.size){pr.dead=1;pr.why='gefressen';a.e+=(pr.e*.6+pr.g.size**2*K.gain)*g.diet;a.cd=K.cd;kills++}
+    if(a.cd>0)a.cd--;
+    a.e-=K.bas*s*s+K.mv*s*s*v*v+.0005*sr+.01;a.age++;
+    const rep=20+1.6*s*s;
+    if(a.e>rep&&agents.length+born.length<900){a.e*=.5;a.kids++;born.push(mk(mutate(g),a.x+rnd(-2,2),a.y+rnd(-2,2),a.e*.9,a.gen+1))}
+    if(a.e>rep*1.3)a.e=rep*1.3;
+    if(a.e<=0){a.dead=1;a.why='verhungert'}else if(a.age>3200){a.dead=1;a.why='an Altersschwäche'}
+  }
+  agents=agents.filter(a=>!a.dead).concat(born);food=food.filter(f=>!f.dead);
+  if(tick%10===0){let gr=0,pd=0;for(const a of agents)a.g.diet>.4?pd++:gr++;hist.push({gr,pd,f:food.length});if(hist.length>500)hist.shift()}
+}
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),hc=$('hc'),hx=hc.getContext('2d'),gc=$('gc'),gx=gc.getContext('2d');
+let sel=null,dpr=1;
+function fit(c){const r=c.getBoundingClientRect();dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr))}
+const ro=new ResizeObserver(()=>{fit(cv);fit(hc);fit(gc);draw();drawHist();drawGenes()});[cv,hc,gc].forEach(c=>ro.observe(c));
+const hue=d=>190+d*155;
+function geo(){const W=cv.width,H=cv.height;return{cx:W/2,cy:H/2,sc:(Math.min(W,H)/2-4*dpr)/R}}
+function draw(){
+  const{cx,cy,sc}=geo();ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R*sc,0,6.2832);
+  const gr=ctx.createRadialGradient(cx,cy,R*sc*.2,cx,cy,R*sc);gr.addColorStop(0,'#0a1311');gr.addColorStop(1,'#030606');
+  ctx.fillStyle=gr;ctx.fill();ctx.clip();
+  ctx.fillStyle='#74d65e';const fs=Math.max(1.5*dpr,2.4*sc);
+  for(const f of food)ctx.fillRect(cx+f.x*sc-fs/2,cy+f.y*sc-fs/2,fs,fs);
+  for(const a of agents){
+    const x=cx+a.x*sc,y=cy+a.y*sc,r=Math.max(1.6*dpr,a.g.size*sc);
+    ctx.fillStyle=`hsl(${hue(a.g.diet)},88%,62%)`;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=Math.max(1,r*.28);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a.h)*r,y+Math.sin(a.h)*r);ctx.stroke();
+  }
+  if(sel&&!sel.dead){const x=cx+sel.x*sc,y=cy+sel.y*sc;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5*dpr;ctx.beginPath();ctx.arc(x,y,sel.g.size*sc+5*dpr,0,6.2832);ctx.stroke();
+    ctx.setLineDash([4*dpr,4*dpr]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x,y,sel.g.sense*sc,0,6.2832);ctx.stroke();ctx.setLineDash([])}
+  ctx.restore();ctx.strokeStyle='rgba(140,170,160,.45)';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.arc(cx,cy,R*sc+1*dpr,0,6.2832);ctx.stroke();
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function drawHist(){
+  const W=hc.width,H=hc.height;hx.clearRect(0,0,W,H);if(hist.length<2)return;
+  let m=10;for(const h of hist)m=Math.max(m,h.gr,h.pd,h.f/10);
+  const line=(k,col,div=1)=>{hx.strokeStyle=col;hx.lineWidth=2*dpr;hx.beginPath();hist.forEach((h,i)=>{const x=i/(Math.max(hist.length,120)-1)*W,y=H-2*dpr-(h[k]/div)/m*(H-6*dpr);i?hx.lineTo(x,y):hx.moveTo(x,y)});hx.stroke()};
+  hx.globalAlpha=.55;line('f','#74d65e',10);hx.globalAlpha=1;line('gr','#33c3e0');line('pd','#ff4f7b');
+  hx.fillStyle=css('--mute')||'#888';hx.font=`${12*dpr}px Inter,sans-serif`;hx.fillText(String(Math.round(m)),4*dpr,13*dpr);
+}
+function drawGenes(){
+  const W=gc.width,H=gc.height,p=6*dpr;gx.clearRect(0,0,W,H);
+  gx.strokeStyle=css('--line')||'#444';gx.lineWidth=1*dpr;gx.strokeRect(p/2,p/2,W-p,H-p);
+  gx.beginPath();gx.moveTo(.4*(W-2*p)+p,p/2);gx.lineTo(.4*(W-2*p)+p,H-p/2);gx.setLineDash([3*dpr,3*dpr]);gx.stroke();gx.setLineDash([]);
+  const[a0,a1]=GENES.size;
+  for(const a of agents){const x=p+a.g.diet*(W-2*p),y=H-p-(a.g.size-a0)/(a1-a0)*(H-2*p);gx.fillStyle=`hsla(${hue(a.g.diet)},88%,58%,.6)`;gx.beginPath();gx.arc(x,y,2.6*dpr,0,6.2832);gx.fill()}
+}
+function txt(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
+function f2(v){return v.toFixed(2).replace('.',',')}
+function showInfo(){
+  const el=$('info');if(!sel){return}
+  if(sel.dead){el.innerHTML='<b>Organismus #'+sel.id+'</b> ist '+(sel.why||'gestorben')+'. <span class="note">Tippe einen anderen an.</span>';return}
+  const g=sel.g,rows=[['Generation',sel.gen],['Ernährung',f2(g.diet)+(g.diet>.4?' (Jäger)':' (Pflanzenfresser)')],['Größe',f2(g.size)],['Tempo-Gen',f2(g.speed)],['Sichtweite',Math.round(g.sense)],['Energie',Math.max(0,sel.e).toFixed(1).replace('.',',')+' / Teilung ab '+Math.round(20+1.6*g.size*g.size)],['Alter',sel.age+' Takte'],['Nachkommen',sel.kids]];
+  el.innerHTML='<b>Organismus #'+sel.id+'</b><dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>';
+}
+let frame=0;
+function loop(){
+  if(P.run)for(let i=0;i<P.speed;i++)step();
+  draw();frame++;
+  if(frame%6===0){let gr=0,pd=0;for(const a of agents)a.g.diet>.4?pd++:gr++;txt('sGr',String(gr));txt('sPd',String(pd));txt('sGen',String(maxGen));txt('sT',tick.toLocaleString('de-DE'));drawHist();drawGenes();showInfo();
+    $('over').style.display=agents.length?'none':'grid'}
+  requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{P.run=!P.run;$('play').textContent=P.run?'Pause':'Weiter'};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{P.speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('reset').onclick=()=>{sel=null;$('info').innerHTML='<span class="note">Kein Organismus ausgewählt.</span>';seed()};
+$('food').oninput=e=>{P.food=+e.target.value;$('foodO').textContent=String(P.food).replace('.',',')};
+$('mut').oninput=e=>{P.mut=+e.target.value;$('mutO').textContent=f2(P.mut)};
+$('imm').onchange=e=>{P.imm=e.target.checked};
+$('meteor').onclick=()=>{for(const a of agents)if(Math.random()<.7){a.dead=1;a.why='bei der Katastrophe umgekommen'}agents=agents.filter(a=>!a.dead)};
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),{cx,cy,sc}=geo();const wx=((e.clientX-r.left)*dpr-cx)/sc,wy=((e.clientY-r.top)*dpr-cy)/sc;let best=null,bd=(22*dpr/sc)**2;for(const a of agents){const d=(a.x-wx)**2+(a.y-wy)**2;if(d<bd){bd=d;best=a}}sel=best;if(!best)$('info').innerHTML='<span class="note">Kein Organismus ausgewählt.</span>';showInfo()});
+seed();fit(cv);fit(hc);fit(gc);loop();
+}</script></body></html>
