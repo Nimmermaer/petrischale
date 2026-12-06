@@ -64,7 +64,13 @@ Die Reihenfolge ist Teil des Modells: Wer früher in der Liste steht, frisst zue
 
 ## Versionen
 
-Jede Version ist ein Git-Tag mit GitHub-Release, die Änderungen stehen im [CHANGELOG](CHANGELOG.md). Einen älteren Stand ansehen:
+Jede Version ist ein Git-Tag mit GitHub-Release, die Änderungen stehen im [CHANGELOG](CHANGELOG.md).
+
+**Neue Version veröffentlichen:** `version` in `package.json` erhöhen, Abschnitt in `CHANGELOG.md` ergänzen, auf `main` pushen. Der Workflow `.github/workflows/release.yml` führt die Tests aus und legt Tag und Release mit dem Changelog-Abschnitt als Text an. Gibt es den Tag schon, passiert nichts.
+
+**Älteren Stand nachtragen:** Actions → Release → „Run workflow“ mit Version und Commit-SHA.
+
+Einen älteren Stand ansehen:
 
 ```bash
 git checkout v2.0.0   # v1.0.0 bis v4.0.0 sind einzelne HTML-Dateien und laufen direkt im Browser

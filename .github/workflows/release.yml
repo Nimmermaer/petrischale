@@ -1,0 +1,102 @@
+# Legt für jede neue Version in package.json automatisch Tag und GitHub-Release an.
+# Ablauf: Version in package.json erhöhen, Abschnitt in CHANGELOG.md ergänzen, auf main pushen.
+# Ältere Stände nachtragen: Actions → Release → "Run workflow" mit Version und Commit-SHA.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version ohne v, z. B. 2.0.0"
+        required: true
+      ref:
+        description: "Commit-SHA, auf den der Tag zeigen soll"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # Nur beim Push: ältere Commits haben noch keine Tests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  release:
+    needs: test
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # alle Commits und Tags, um Ref und vorhandene Tags zu prüfen
+
+      - name: Version und Ziel-Commit bestimmen
+        id: target
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+            ref="$INPUT_REF"
+            latest=false
+          else
+            version=$(node -p "require('./package.json').version")
+            ref="$GITHUB_SHA"
+            latest=true
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Ungültige Version: $version"; exit 1
+          fi
+          if ! printf '%s' "$ref" | grep -Eq '^[0-9a-f]{7,40}$'; then
+            echo "::error::Ungültiger Commit-SHA: $ref"; exit 1
+          fi
+          sha=$(git rev-parse --verify "$ref^{commit}")
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "Tag v$version existiert bereits, nichts zu tun."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Release-Notiz aus CHANGELOG.md
+        if: steps.target.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.target.outputs.version }}
+        run: |
+          # Abschnitt zwischen "## [VERSION]" und der nächsten Überschrift "## [" bzw. den Linkdefinitionen
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[0-9]/) { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ] || ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::Kein Abschnitt für $VERSION in CHANGELOG.md"; exit 1
+          fi
+          cat notes.md
+
+      - name: Tag und Release anlegen
+        if: steps.target.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.target.outputs.version }}
+          SHA: ${{ steps.target.outputs.sha }}
+          LATEST: ${{ steps.target.outputs.latest }}
+        run: |
+          gh release create "v$VERSION" --target "$SHA" --title "$VERSION" --notes-file notes.md --latest="$LATEST"
