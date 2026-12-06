@@ -1,0 +1,45 @@
+/* VOICE: nüchternes Labor, neugierig, wenig Worte
+   IDEA: Dunkelfeld-Mikroskop über einer Petrischale
+   PICTURE: die runde Schale selbst, groß, Organismen leuchten auf Schwarz
+   COLOUR and TYPE: Schwarz der Schale, Cyan Pflanzenfresser, Pink Jäger, Grün Nahrung; Sora + Inter
+   LAYOUT: Schale links groß, Steuerung und Messwerte rechts; mobil gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0b0f0e);--ink:light-dark(#121614,#e8eeea);--mute:light-dark(#5b6661,#93a39b);--line:light-dark(#d9ded9,#25302c);--gr:#33c3e0;--pd:#ff4f7b;--fd:#74d65e;--btn:light-dark(#121614,#e8eeea);--btnink:light-dark(#fff,#0b0f0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+.in{max-width:1240px;margin:auto}
+h1{font:300 clamp(32px,5vw,50px)/1.05 Sora,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 20px/1.2 Sora,sans-serif;margin:0 0 12px}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.dish{position:relative;aspect-ratio:1;width:100%;max-width:760px;margin:auto;touch-action:manipulation}
+.dish canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.over{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;font:600 20px Sora,sans-serif;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:0 13px}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+label.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:12px;font-size:15px}
+label.sl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+label.sl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--gr)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 14px;margin:18px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stats div{display:flex;flex-direction:column}
+.stats b{font:300 clamp(24px,3vw,30px)/1.1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.c-gr{color:var(--gr)}.c-pd{color:var(--pd)}
+.mini{position:relative;height:120px;margin-bottom:4px}.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc{height:170px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:16px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.info{border-top:1px solid var(--line);padding-top:12px;font-size:14px;min-height:96px}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:6px 0 0}.info dt{color:var(--mute)}.info dd{margin:0;font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 36px}
+.rules p{margin:0 0 10px}.rules b{font-weight:600}
+.q li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute)}
