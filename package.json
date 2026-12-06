@@ -1,6 +1,6 @@
 {
   "name": "petrischale",
-  "version": "5.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "description": "Artificial-Life-Simulation: Evolution in einer Petrischale",

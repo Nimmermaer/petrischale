@@ -19,7 +19,7 @@ In der Browser-Konsole ist die laufende Welt als `petrischale.world` erreichbar,
 npm test   # oder: node --test test/*.test.js   (Node ≥ 20)
 ```
 
-- `test/golden-master.test.js` beweist, dass der modulare Code exakt dasselbe tut wie v4: Beide Fassungen laufen mit demselben Seed 4000 Takte, und alle Organismen werden nach jeweils 500 Takten verglichen. `test/legacy/v4-core.js` ist dafür eine unveränderte Kopie des alten Codes.
+- `test/golden-master.test.js` beweist, dass der modulare Code exakt dasselbe tut wie 4.0.0: Beide Fassungen laufen mit demselben Seed 4000 Takte, und alle Organismen werden nach jeweils 500 Takten verglichen. `test/legacy/v4-core.js` ist dafür eine unveränderte Kopie des alten Simulationskerns. Sie liegt bewusst als Datei im Repository und wird nicht per `git show v4.0.0:…` geholt: Tests sollen auch in einem flachen Klon ohne Tags laufen, etwa in einer CI.
 - `test/units.test.js` prüft einzelne Bausteine: Wertebereiche der Gene, Crossover, genetische Distanz, gültige Zellbäume nach Anbinden und Körpermutation, das Raster und einen langen Lauf auf NaN-Werte.
 
 ## Aufbau
@@ -64,12 +64,9 @@ Die Reihenfolge ist Teil des Modells: Wer früher in der Liste steht, frisst zue
 
 ## Versionen
 
-| Version | Inhalt |
-|---|---|
-| v1 | Einzeller mit vier Genen, Räuber-Beute-Dynamik, Zuwanderung |
-| v2 | Zellverbände durch Anbinden von Beute, Trägheit pro Zelle, vererbter Körperbau |
-| v3 | Zwei Geschlechter, Söhne-Gen, Fortpflanzungspflicht mit Zeitfenster |
-| v4 | Schwellen-Gen, Netto-Energiereserve statt Bruttozähler, Ruhephase |
-| v5 | Umbau in lesbare Module mit Tests, Verhalten identisch zu v4 |
+Jede Version ist ein Git-Tag mit GitHub-Release, die Änderungen stehen im [CHANGELOG](CHANGELOG.md). Einen älteren Stand ansehen:
 
-`versions/` enthält v1 bis v4 als einzelne HTML-Dateien, die direkt im Browser laufen.
+```bash
+git checkout v2.0.0   # v1.0.0 bis v4.0.0 sind einzelne HTML-Dateien und laufen direkt im Browser
+git checkout main     # zurück zum aktuellen Stand
+```
